@@ -12,6 +12,7 @@
 #include <limits>
 #include "main.h"
 
+// Default constructor initializing with default values
 BankAccount::BankAccount() {
     accountNumber = "";
     accountHolderName = new char[1];
@@ -19,17 +20,20 @@ BankAccount::BankAccount() {
     balance = 0.0;
 }
 
+// Parameterized constructor initializing with user-provided values
 BankAccount::BankAccount(std::string accountNumber, std::string accountHolderName, double balance) {
     this->accountNumber = accountNumber;
-    this->accountHolderName = new char[accountHolderName.length() + 1];
+    this->accountHolderName = new char[accountHolderName.length() + 1]; /
     strcpy(this->accountHolderName, accountHolderName.c_str());
     this->balance = balance;
 }
 
+// Copy constructor (Rule of Three) - creates a deep copy of the object
 BankAccount::BankAccount(const BankAccount& other) {
     accountNumber = other.accountNumber;
     balance = other.balance;
     if (other.accountHolderName) {
+        // Deep copy of the dynamic character array
         accountHolderName = new char[strlen(other.accountHolderName) + 1];
         strcpy(accountHolderName, other.accountHolderName);
     } else {
@@ -38,11 +42,13 @@ BankAccount::BankAccount(const BankAccount& other) {
     }
 }
 
+// Assignment operator (Rule of Three) - handles self-assignment and performs deep copy
 BankAccount& BankAccount::operator=(const BankAccount& other) {
-    if (this != &other) {
+    if (this != &other) { // Avoid self-assignment
         accountNumber = other.accountNumber;
         balance = other.balance;
 
+        // Clean up existing memory before allocating new memory
         delete[] accountHolderName;
         if (other.accountHolderName) {
             accountHolderName = new char[strlen(other.accountHolderName) + 1];
@@ -55,6 +61,7 @@ BankAccount& BankAccount::operator=(const BankAccount& other) {
     return *this;
 }
 
+// Destructor (Rule of Three) - releases dynamically allocated memory
 BankAccount::~BankAccount() {
     delete[] accountHolderName;
 }
@@ -69,6 +76,7 @@ std::string BankAccount::GetAccountHolderName() const {
     return std::string(accountHolderName);
 }
 
+// Overload += operator for depositing money
 BankAccount& BankAccount::operator+=(double amount) {
     if (amount > 0) {
         balance += amount;  
@@ -76,6 +84,7 @@ BankAccount& BankAccount::operator+=(double amount) {
     return *this;  
 }
 
+// Overload -= operator for withdrawing money
 BankAccount& BankAccount::operator-=(double amount) {
     if (amount > 0 && amount <= balance) {
         balance -= amount;  
@@ -84,31 +93,36 @@ BankAccount& BankAccount::operator-=(double amount) {
     return *this;  
 }
 
+// Overload == operator to compare accounts by account number
 bool BankAccount::operator==(const BankAccount& other) const {
     return accountNumber == other.accountNumber;  
 }
 
+// Overload < operator to compare accounts by balance
 bool BankAccount::operator<(const BankAccount& other) const {
     return balance < other.balance;  
 }
 
+// Overload > operator to compare accounts by balance
 bool BankAccount::operator>(const BankAccount& other) const {
     return balance > other.balance;  
 }
 
+// Displays account information to the console
 void BankAccount::printAccount(const BankAccount& account) {
     std::cout << "Account Number: " << account.accountNumber << std::endl;
     std::cout << "Account Holder: " << account.accountHolderName << std::endl;
     std::cout << "Balance: $" << account.balance << std::endl;
 }
 
+// Static method to create a BankAccount object from user input
 BankAccount BankAccount::createAccountFromInput() {
     std::string accountNumber, accountHolderName;
     double balance;
 
     std::cout << "Enter account number: ";
     std::cin >> accountNumber;
-    std::cin.ignore();  
+    std::cin.ignore(); // Consume newline character
     std::cout << "Enter account holder name: ";
     std::getline(std::cin, accountHolderName);
     std::cout << "Enter initial balance: ";
@@ -117,6 +131,7 @@ BankAccount BankAccount::createAccountFromInput() {
     return BankAccount(accountNumber, accountHolderName, balance);  
 }
 
+// Helper function to find an account index by its account number
 int findAccountIndex(const std::vector<BankAccount>& accounts, const std::string& accountNumber) {
     for (size_t i = 0; i < accounts.size(); ++i) {
         if (accounts[i].GetAccountNumber() == accountNumber) {
